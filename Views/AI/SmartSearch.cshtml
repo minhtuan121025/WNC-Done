@@ -1,0 +1,104 @@
+﻿@{
+    ViewBag.Title = "Tìm kiếm thông minh AI";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+.ai-search-page { max-width: 1100px; margin: 40px auto; padding: 0 24px; }
+.ai-search-header { text-align: center; margin-bottom: 40px; }
+.ai-search-header h2 { font-size: 1.8rem; font-weight: 900; margin-bottom: 8px; }
+.ai-search-header h2 span { color: #ff6b35; }
+.ai-search-header p { color: #9fa3c7; }
+.ai-search-box { display: flex; max-width: 700px; margin: 0 auto 32px; background: #1f2235; border: 2px solid #2e3150; border-radius: 16px; overflow: hidden; padding: 8px 8px 8px 24px; transition: border-color .2s; }
+.ai-search-box:focus-within { border-color: #ff6b35; }
+.ai-search-box input { flex: 1; background: transparent; border: none; outline: none; color: #e8eaf6; font-family: 'Nunito',sans-serif; font-size: 1rem; font-weight: 500; }
+.ai-search-box input::placeholder { color: #6b6f8e; }
+.ai-search-btn { background: #ff6b35; border: none; color: #fff; padding: 12px 28px; border-radius: 10px; font-family: 'Nunito',sans-serif; font-weight: 700; font-size: .95rem; cursor: pointer; transition: background .2s; display: flex; align-items: center; gap: 8px; }
+.ai-search-btn:hover { background: #ff8c00; }
+.ai-search-btn:disabled { background: #2e3150; cursor: default; }
+.suggestion-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 32px; }
+.chip { padding: 8px 18px; border-radius: 50px; background: #1f2235; border: 1px solid #2e3150; color: #9fa3c7; font-size: .84rem; font-weight: 600; cursor: pointer; transition: all .2s; font-family: 'Nunito',sans-serif; }
+.chip:hover { border-color: #ff6b35; color: #ff6b35; }
+.ai-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,107,53,.12); color: #ff6b35; border: 1px solid rgba(255,107,53,.3); padding: 4px 14px; border-radius: 50px; font-size: .78rem; font-weight: 700; margin-bottom: 24px; }
+#searchResults { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: 18px; }
+#searchStatus { text-align: center; color: #9fa3c7; padding: 40px; font-size: .95rem; }
+.loading-ai { text-align: center; padding: 48px; color: #9fa3c7; font-size: .95rem; }
+.loading-ai i { font-size: 2rem; color: #ff6b35; display: block; margin-bottom: 12px; animation: spin 1s linear infinite; }
+@@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<div class="ai-search-page">
+    <div class="ai-search-header">
+        <div class="ai-badge"><i class="fa fa-sparkles"></i> Powered by Claude AI</div>
+        <h2>Tìm kiếm <span>thông minh</span></h2>
+        <p>Mô tả nhu cầu của bạn bằng ngôn ngữ tự nhiên — AI sẽ tìm sản phẩm phù hợp</p>
+    </div>
+
+    <div class="ai-search-box">
+        <input type="text" id="aiSearchInput"
+               placeholder="VD: điện thoại chụp ảnh đẹp dưới 10 triệu, pin trâu dùng cả ngày..."
+               onkeypress="if(event.key==='Enter') doSearch()" />
+        <button class="ai-search-btn" id="aiSearchBtn" onclick="doSearch()">
+            <i class="fa fa-magnifying-glass-chart"></i> AI Search
+        </button>
+    </div>
+
+    <div class="suggestion-chips">
+        <span class="chip" onclick="searchChip(this)">Điện thoại dưới 10 triệu</span>
+        <span class="chip" onclick="searchChip(this)">Chụp ảnh chuyên nghiệp</span>
+        <span class="chip" onclick="searchChip(this)">Pin khủng sạc nhanh</span>
+        <span class="chip" onclick="searchChip(this)">Gaming mượt nhất</span>
+        <span class="chip" onclick="searchChip(this)">Màn hình đẹp</span>
+        <span class="chip" onclick="searchChip(this)">Mỏng nhẹ thời trang</span>
+    </div>
+
+    <div id="searchStatus">💡 Nhập mô tả nhu cầu để AI gợi ý sản phẩm phù hợp</div>
+    <div id="searchResults"></div>
+</div>
+
+@section scripts {
+<script>
+function searchChip(el) {
+    document.getElementById('aiSearchInput').value = el.textContent.trim();
+    doSearch();
+}
+
+function doSearch() {
+    var q = document.getElementById('aiSearchInput').value.trim();
+    if (!q) return;
+    var btn = document.getElementById('aiSearchBtn');
+    var status = document.getElementById('searchStatus');
+    var results = document.getElementById('searchResults');
+
+    btn.disabled = true;
+    results.innerHTML = '';
+    status.innerHTML = '<div class="loading-ai"><i class="fa fa-circle-notch"></i>AI đang phân tích yêu cầu của bạn...</div>';
+
+    $.post('@Url.Action("SmartSearchApi","AI")', { query: q }, function(res) {
+        btn.disabled = false;
+        if (res.success && res.products && res.products.length > 0) {
+            status.innerHTML = '<p style="color:#9fa3c7;margin-bottom:16px;font-size:.9rem"><i class="fa fa-sparkles" style="color:#ff6b35"></i> AI tìm thấy ' + res.products.length + ' sản phẩm phù hợp</p>';
+            var html = '';
+            $.each(res.products, function(i, p) {
+                var img = p.pathImage
+                    ? '<img src="' + p.pathImage + '" onerror="this.style.display=\'none\'" style="width:100%;height:100%;object-fit:cover"/>' 
+                    : '<i class="fa fa-mobile-screen-button" style="font-size:2.5rem;color:#6b6f8e"></i>';
+                html += '<a href="/Home/ProductDetail/' + p.productID + '" style="background:#1f2235;border:1px solid #2e3150;border-radius:12px;overflow:hidden;display:block;transition:transform .25s,border-color .25s;text-decoration:none" onmouseover="this.style.transform=\'translateY(-4px)\';this.style.borderColor=\'#ff6b35\'" onmouseout="this.style.transform=\'\';this.style.borderColor=\'#2e3150\'">'
+                    + '<div style="height:170px;background:#13141d;display:flex;align-items:center;justify-content:center;overflow:hidden">' + img + '</div>'
+                    + '<div style="padding:14px">'
+                    + '<div style="font-size:.7rem;font-weight:800;color:#ff6b35;text-transform:uppercase;margin-bottom:4px">' + (p.typeName || '') + '</div>'
+                    + '<div style="font-size:.9rem;font-weight:700;color:#e8eaf6;margin-bottom:6px">' + p.productName + '</div>'
+                    + '<div style="font-size:1.05rem;font-weight:800;color:#ff6b35">' + p.price + '&#8363;</div>'
+                    + '</div></a>';
+            });
+            results.innerHTML = html;
+        } else {
+            status.innerHTML = '<div style="text-align:center;padding:48px;color:#6b6f8e"><i class="fa fa-box-open" style="font-size:2.5rem;display:block;margin-bottom:12px"></i>AI không tìm thấy sản phẩm phù hợp.</div>';
+        }
+    }).fail(function(){
+        btn.disabled = false;
+        status.innerHTML = '<div style="color:#e74c3c;text-align:center;padding:32px">Kết nối AI thất bại. Vui lòng thử lại.</div>';
+    });
+}
+</script>
+}

@@ -1,0 +1,785 @@
+﻿@model PhoneShop.Models.PagedResult<PhoneShop.Models.Product>
+@{
+    ViewBag.Title = "HT Shop - Điện thoại chính hãng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var types = ViewBag.ProductTypes as List<PhoneShop.Models.ProductType>;
+    int? currentType = ViewBag.CurrentType as int?;
+    string currentSearch = Model.SearchTerm != null ? Model.SearchTerm : "";
+}
+
+@section styles {
+<style>
+/* ===== HERO BANNER ===== */
+.hero-banner {
+    background: linear-gradient(135deg, #0d0f1a 0%, #12141f 50%, #1a1030 100%);
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+    min-height: 380px;
+    display: flex;
+    align-items: center;
+}
+.hero-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(255,107,53,.15) 0%, transparent 60%);
+    pointer-events: none;
+}
+.hero-banner::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: 20%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(79,158,255,.08) 0%, transparent 60%);
+    pointer-events: none;
+}
+.hero-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+.hero-text {}
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,107,53,.15);
+    border: 1px solid rgba(255,107,53,.3);
+    color: #ff6b35;
+    font-size: .78rem;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+}
+.hero-text h1 {
+    font-size: 2.4rem;
+    font-weight: 900;
+    line-height: 1.2;
+    color: #fff;
+    margin-bottom: 12px;
+}
+.hero-text h1 span { color: #ff6b35; }
+.hero-text p { color: #8b8fa8; font-size: 1rem; margin-bottom: 24px; line-height: 1.6; }
+.hero-search {
+    display: flex;
+    gap: 0;
+    background: #1a1d2e;
+    border: 1px solid #2a2d3e;
+    border-radius: 14px;
+    overflow: hidden;
+    max-width: 500px;
+    transition: border-color .2s;
+}
+.hero-search:focus-within { border-color: #ff6b35; }
+.hero-search input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 14px 18px;
+    color: #fff;
+    font-size: .95rem;
+    font-family: inherit;
+}
+.hero-search button {
+    background: linear-gradient(135deg, #ff6b35, #ff8c00);
+    border: none;
+    padding: 14px 22px;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: .9rem;
+    font-family: inherit;
+    transition: opacity .2s;
+}
+.hero-search button:hover { opacity: .9; }
+.hero-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+}
+.hero-stat { text-align: center; }
+.hero-stat .num { font-size: 1.3rem; font-weight: 900; color: #ff6b35; }
+.hero-stat .lbl { font-size: .72rem; color: #6b6f8e; }
+.hero-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.promo-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.promo-card {
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    transition: transform .2s;
+}
+.promo-card:hover { transform: translateY(-3px); }
+.promo-card.orange { background: linear-gradient(135deg, #ff6b35, #ff8c00); }
+.promo-card.blue   { background: linear-gradient(135deg, #4f9eff, #1a6edb); }
+.promo-card.green  { background: linear-gradient(135deg, #2ec27e, #1a8a55); }
+.promo-card.purple { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+.promo-card .pc-label { font-size: .7rem; font-weight: 800; color: rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: .5px; }
+.promo-card .pc-title { font-size: 1rem; font-weight: 900; color: #fff; }
+.promo-card .pc-sub   { font-size: .78rem; color: rgba(255,255,255,.8); }
+.promo-card .pc-icon  { font-size: 1.8rem; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); opacity: .25; }
+
+/* ===== TRUST BAR ===== */
+.trust-bar {
+    background: #1a1d2e;
+    border-bottom: 1px solid #2a2d3e;
+    padding: 14px 0;
+}
+.trust-bar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.trust-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .82rem;
+    color: #8b8fa8;
+}
+.trust-item i { font-size: 1.1rem; }
+.trust-item strong { color: #fff; }
+
+/* ===== MAIN LAYOUT WITH SIDEBAR ===== */
+.shop-layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* ===== SIDEBAR ===== */
+.shop-sidebar {
+    position: sticky;
+    top: 80px;
+}
+.sidebar-box {
+    background: #1a1d2e;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+.sidebar-box-title {
+    background: linear-gradient(90deg, #ff6b35, #ff8c00);
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.sidebar-cat-list { padding: 8px 0; }
+.sidebar-cat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 16px;
+    color: #8b8fa8;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    transition: all .15s;
+    border-left: 3px solid transparent;
+}
+.sidebar-cat-item:hover, .sidebar-cat-item.active {
+    color: #ff6b35;
+    background: rgba(255,107,53,.06);
+    border-left-color: #ff6b35;
+}
+.sidebar-cat-item i { font-size: .85rem; width: 18px; }
+.sidebar-count {
+    background: #12141f;
+    border-radius: 10px;
+    padding: 2px 7px;
+    font-size: .7rem;
+    color: #6b6f8e;
+}
+.sidebar-promo {
+    background: linear-gradient(135deg, #1a0f0a, #2a1508);
+    border: 1px solid rgba(255,107,53,.2);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+}
+.sidebar-promo .promo-title { color: #ff6b35; font-weight: 800; font-size: .9rem; margin-bottom: 6px; }
+.sidebar-promo .promo-desc { color: #8b8fa8; font-size: .78rem; line-height: 1.5; margin-bottom: 12px; }
+.sidebar-promo a {
+    display: block;
+    background: linear-gradient(135deg, #ff6b35, #ff8c00);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+/* ===== SHOP MAIN ===== */
+.shop-main {}
+.section-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.section-title-lg {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #fff;
+}
+.section-title-lg span { color: #ff6b35; }
+
+/* ===== SALE BANNER STRIP ===== */
+.sale-strip {
+    background: linear-gradient(90deg, #3a0a0a, #1a0505);
+    border: 1px solid rgba(231,76,60,.3);
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.sale-strip .sale-badge {
+    background: #e74c3c;
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+.sale-strip p { color: #e8b4b8; font-size: .85rem; margin: 0; flex: 1; }
+.sale-strip .countdown {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.countdown-unit {
+    background: #e74c3c;
+    color: #fff;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: .85rem;
+    font-weight: 900;
+    min-width: 32px;
+    text-align: center;
+}
+.countdown-sep { color: #e74c3c; font-weight: 900; }
+
+/* ===== FILTER TABS ENHANCED ===== */
+.filter-tabs-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+.filter-tab-new {
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: #8b8fa8;
+    background: #1a1d2e;
+    border: 1px solid #2a2d3e;
+    transition: all .2s;
+}
+.filter-tab-new:hover { color: #fff; border-color: #ff6b35; }
+.filter-tab-new.active {
+    background: linear-gradient(135deg, #ff6b35, #ff8c00);
+    color: #fff;
+    border-color: transparent;
+}
+
+/* ===== PRODUCT GRID ===== */
+.product-grid-new {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+.product-card-new {
+    background: #1a1d2e;
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+    border: 1px solid #2a2d3e;
+    position: relative;
+}
+.product-card-new:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,.4);
+    border-color: rgba(255,107,53,.3);
+}
+.product-card-new .card-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    background: #e74c3c;
+    color: #fff;
+    font-size: .62rem;
+    font-weight: 900;
+    padding: 3px 7px;
+    border-radius: 5px;
+}
+.product-card-new .card-badge.new { background: #2ec27e; }
+.product-card-new .card-badge.hot { background: #ff6b35; }
+.product-card-img-new {
+    aspect-ratio: 1/1;
+    background: #12141f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.product-card-img-new img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform .3s;
+}
+.product-card-new:hover .product-card-img-new img { transform: scale(1.05); }
+.product-card-img-new i { font-size: 3rem; color: #3a3d52; }
+.product-card-body-new {
+    padding: 14px;
+}
+.product-card-brand {
+    font-size: .7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #ff6b35;
+    margin-bottom: 4px;
+}
+.product-card-name-new {
+    font-size: .88rem;
+    font-weight: 700;
+    color: #e8eaf6;
+    line-height: 1.4;
+    margin-bottom: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.product-card-price-new {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #ff6b35;
+    margin-bottom: 6px;
+}
+.product-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.product-card-stock-new {
+    font-size: .72rem;
+    color: #6b6f8e;
+}
+.product-card-stock-new.low { color: #e74c3c; }
+.btn-add-cart-quick {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: rgba(255,107,53,.15);
+    border: 1px solid rgba(255,107,53,.3);
+    color: #ff6b35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .75rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all .2s;
+}
+.btn-add-cart-quick:hover { background: #ff6b35; color: #fff; }
+
+@@media(max-width:900px){
+    .hero-content { grid-template-columns:1fr; }
+    .hero-visual { display:none; }
+    .shop-layout { grid-template-columns:1fr; }
+    .shop-sidebar { display:none; }
+    .product-grid-new { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); }
+}
+@@media(max-width:480px){
+    .hero-text h1 { font-size:1.7rem; }
+    .product-grid-new { grid-template-columns:repeat(2,1fr); gap:10px; }
+    .trust-bar-inner { justify-content:center; }
+}
+</style>
+}
+
+<!-- Hero Banner -->
+<section class="hero-banner">
+    <div class="hero-content">
+        <div class="hero-text">
+            <div class="hero-eyebrow"><i class="fa fa-bolt"></i> Flash Sale Tháng 5</div>
+            <h1>Điện thoại <span>chính hãng</span><br/>giá tốt nhất thị trường</h1>
+            <p>Ngàn mẫu iPhone, Samsung, Xiaomi, OPPO &amp; nhiều hơn nữa — Bảo hành 12 tháng, giao hàng toàn quốc</p>
+            <form method="get" action="@Url.Action("Index","Home")">
+                <div class="hero-search">
+                    <input type="text" name="search" value="@currentSearch" placeholder="Tìm điện thoại bạn muốn..." />
+                    <button type="submit"><i class="fa fa-search"></i> Tìm kiếm</button>
+                </div>
+            </form>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="num">@Model.TotalRecords+</div>
+                    <div class="lbl">Sản phẩm</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num">100%</div>
+                    <div class="lbl">Chính hãng</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num">12T</div>
+                    <div class="lbl">Bảo hành</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num">0%</div>
+                    <div class="lbl">Lãi suất</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="promo-cards-grid">
+                <a href="@Url.Action("Index","Home")?search=iphone" class="promo-card orange">
+                    <span class="pc-label">Mới nhất</span>
+                    <span class="pc-title">iPhone 16</span>
+                    <span class="pc-sub">Từ 22.990.000₫</span>
+                    <i class="fa fa-apple pc-icon"></i>
+                </a>
+                <a href="@Url.Action("Index","Home")?search=samsung" class="promo-card blue">
+                    <span class="pc-label">Bán chạy</span>
+                    <span class="pc-title">Galaxy S25</span>
+                    <span class="pc-sub">Từ 19.990.000₫</span>
+                    <i class="fa fa-mobile-screen-button pc-icon"></i>
+                </a>
+                <a href="@Url.Action("Index","Home")?search=xiaomi" class="promo-card green">
+                    <span class="pc-label">Giá tốt</span>
+                    <span class="pc-title">Xiaomi 14</span>
+                    <span class="pc-sub">Từ 15.990.000₫</span>
+                    <i class="fa fa-mobile pc-icon"></i>
+                </a>
+                <a href="@Url.Action("Index","Home")?search=oppo" class="promo-card purple">
+                    <span class="pc-label">Hot deal</span>
+                    <span class="pc-title">OPPO Reno</span>
+                    <span class="pc-sub">Từ 9.990.000₫</span>
+                    <i class="fa fa-star pc-icon"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Trust Bar -->
+<div class="trust-bar">
+    <div class="trust-bar-inner">
+        <div class="trust-item"><i class="fa fa-shield-halved" style="color:#2ec27e"></i> <span><strong>Chính hãng 100%</strong> — Cam kết hoàn tiền</span></div>
+        <div class="trust-item"><i class="fa fa-truck" style="color:#4f9eff"></i> <span><strong>Giao hàng nhanh</strong> — Toàn quốc 2–3 ngày</span></div>
+        <div class="trust-item"><i class="fa fa-rotate-left" style="color:#f39c12"></i> <span><strong>Đổi trả 30 ngày</strong> — Không câu hỏi</span></div>
+        <div class="trust-item"><i class="fa fa-credit-card" style="color:#a855f7"></i> <span><strong>Trả góp 0%</strong> — 12 tháng</span></div>
+        <div class="trust-item"><i class="fa fa-headset" style="color:#e74c3c"></i> <span><strong>Hỗ trợ 24/7</strong> — 1800 1234</span></div>
+    </div>
+</div>
+
+<!-- Shop Layout -->
+<div class="shop-layout">
+
+    <!-- Sidebar -->
+    <aside class="shop-sidebar">
+        <!-- Danh mục -->
+        <div class="sidebar-box">
+            <div class="sidebar-box-title"><i class="fa fa-list"></i> Danh mục</div>
+            <nav class="sidebar-cat-list">
+                <a href="@Url.Action("Index","Home")" class="sidebar-cat-item @(currentType == null ? "active" : "")">
+                    <i class="fa fa-border-all"></i> Tất cả điện thoại
+                    <span class="sidebar-count">@Model.TotalRecords</span>
+                </a>
+                @if (types != null)
+                {
+                    foreach (var t in types)
+                    {
+                        string ac = currentType.HasValue && currentType.Value == t.ProductTypeID ? "active" : "";
+                        <a href="@Url.Action("Index","Home")?search=@currentSearch&type=@t.ProductTypeID" class="sidebar-cat-item @ac">
+                            <i class="fa fa-mobile-screen-button"></i> @t.TypeName
+                        </a>
+                    }
+                }
+            </nav>
+        </div>
+
+        <!-- Khoảng giá -->
+        <div class="sidebar-box">
+            <div class="sidebar-box-title"><i class="fa fa-tag"></i> Khoảng giá</div>
+            <nav class="sidebar-cat-list" id="price-filter-list">
+                <a href="#" class="sidebar-cat-item price-filter-item" data-min="0" data-max="5000000" onclick="filterByPrice(this,0,5000000);return false;">
+                    <i class="fa fa-coins"></i> Dưới 5 triệu
+                </a>
+                <a href="#" class="sidebar-cat-item price-filter-item" data-min="5000000" data-max="10000000" onclick="filterByPrice(this,5000000,10000000);return false;">
+                    <i class="fa fa-coins"></i> 5 – 10 triệu
+                </a>
+                <a href="#" class="sidebar-cat-item price-filter-item" data-min="10000000" data-max="20000000" onclick="filterByPrice(this,10000000,20000000);return false;">
+                    <i class="fa fa-coins"></i> 10 – 20 triệu
+                </a>
+                <a href="#" class="sidebar-cat-item price-filter-item" data-min="20000000" data-max="999999999" onclick="filterByPrice(this,20000000,999999999);return false;">
+                    <i class="fa fa-coins"></i> Trên 20 triệu
+                </a>
+                <a href="#" class="sidebar-cat-item price-filter-item" data-min="0" data-max="999999999" onclick="filterByPrice(this,0,999999999);return false;" style="color:#ff6b35">
+                    <i class="fa fa-rotate-left"></i> Tất cả giá
+                </a>
+            </nav>
+        </div>
+
+        <!-- Thương hiệu -->
+        <div class="sidebar-box">
+            <div class="sidebar-box-title"><i class="fa fa-star"></i> Thương hiệu</div>
+            <nav class="sidebar-cat-list">
+                <a href="@Url.Action("Index","Home")?search=apple" class="sidebar-cat-item"><i class="fa-brands fa-apple"></i> Apple</a>
+                <a href="@Url.Action("Index","Home")?search=samsung" class="sidebar-cat-item"><i class="fa fa-mobile-screen-button"></i> Samsung</a>
+                <a href="@Url.Action("Index","Home")?search=xiaomi" class="sidebar-cat-item"><i class="fa fa-mobile-screen-button"></i> Xiaomi</a>
+                <a href="@Url.Action("Index","Home")?search=oppo" class="sidebar-cat-item"><i class="fa fa-mobile-screen-button"></i> OPPO</a>
+                <a href="@Url.Action("Index","Home")?search=vivo" class="sidebar-cat-item"><i class="fa fa-mobile-screen-button"></i> Vivo</a>
+                <a href="@Url.Action("Index","Home")?search=realme" class="sidebar-cat-item"><i class="fa fa-mobile-screen-button"></i> Realme</a>
+            </nav>
+        </div>
+
+        <!-- Promo box -->
+        <div class="sidebar-promo">
+            <div class="promo-title">🎉 Flash Sale hôm nay</div>
+            <div class="promo-desc">Giảm đến 30% cho hàng trăm điện thoại chính hãng. Số lượng có hạn!</div>
+            <a href="@Url.Action("Index","Home")"><i class="fa fa-bolt"></i> Xem ngay</a>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="shop-main">
+
+        <!-- Sale Strip -->
+        <div class="sale-strip">
+            <span class="sale-badge">🔥 FLASH SALE</span>
+            <p>Ưu đãi đặc biệt tháng 5 — Giảm đến <strong style="color:#e74c3c">30%</strong> toàn bộ sản phẩm. Kết thúc sau:</p>
+            <div class="countdown">
+                <div class="countdown-unit" id="cd-h">05</div>
+                <span class="countdown-sep">:</span>
+                <div class="countdown-unit" id="cd-m">30</div>
+                <span class="countdown-sep">:</span>
+                <div class="countdown-unit" id="cd-s">00</div>
+            </div>
+        </div>
+
+        <!-- Section Header -->
+        <div class="section-header-row">
+            <div class="section-title-lg">Sản phẩm <span>nổi bật</span></div>
+            <span style="font-size:.83rem;color:#6b6f8e">Hiển thị @Model.Items.Count / @Model.TotalRecords sản phẩm</span>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs-row">
+            <a href="@Url.Action("Index","Home")?search=@currentSearch" class="filter-tab-new @(currentType == null ? "active" : "")">Tất cả</a>
+            @if (types != null)
+            {
+                foreach (var t in types)
+                {
+                    string ac = currentType.HasValue && currentType.Value == t.ProductTypeID ? "active" : "";
+                    <a href="@Url.Action("Index","Home")?search=@currentSearch&type=@t.ProductTypeID" class="filter-tab-new @ac">@t.TypeName</a>
+                }
+            }
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid-new">
+            @{int idx = 0;}
+            @foreach (var p in Model.Items)
+            {
+                string tn = p.TypeName != null ? p.TypeName : "Điện thoại";
+                string unit = p.Unit != null ? p.Unit : "chiếc";
+                string badge = idx < 3 ? "HOT" : (idx % 5 == 0 ? "SALE" : (idx % 7 == 0 ? "MỚI" : ""));
+                string badgeCls = badge == "SALE" ? "" : (badge == "MỚI" ? "new" : "hot");
+                bool lowStock = p.Quantity > 0 && p.Quantity <= 10;
+                <a href="@Url.Action("ProductDetail","Home",new{id=p.ProductID})" class="product-card-new" data-price="@p.Price">
+                    @if (badge != "")
+                    {
+                        <span class="card-badge @badgeCls">@badge</span>
+                    }
+                    <div class="product-card-img-new">
+                        @if (!string.IsNullOrEmpty(p.PathImage))
+                        {
+                            <img src="@p.PathImage" alt="@p.ProductName"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+                            <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center">
+                                <i class="fa fa-mobile-screen-button" style="font-size:3rem;color:#3a3d52"></i>
+                            </div>
+                        }
+                        else
+                        {
+                            <i class="fa fa-mobile-screen-button"></i>
+                        }
+                    </div>
+                    <div class="product-card-body-new">
+                        <div class="product-card-brand">@tn</div>
+                        <div class="product-card-name-new">@p.ProductName</div>
+                        <div class="product-card-price-new">@p.Price.ToString("N0")&#8363;</div>
+                        <div class="product-card-meta">
+                            <div class="product-card-stock-new @(lowStock ? "low" : "")">
+                                @if (p.Quantity == 0)
+                                {
+                                    <span><i class="fa fa-xmark"></i> Hết hàng</span>
+                                }
+                                else if (lowStock)
+                                {
+                                    <span><i class="fa fa-fire"></i> Còn @p.Quantity</span>
+                                }
+                                else
+                                {
+                                    <span><i class="fa fa-box" style="font-size:.65rem"></i> Còn @p.Quantity</span>
+                                }
+                            </div>
+                            <span class="btn-add-cart-quick" title="Thêm vào giỏ"
+                                  onclick="event.preventDefault();quickAddCart(@p.ProductID,this)">
+                                <i class="fa fa-cart-plus"></i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+                idx++;
+            }
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div style="text-align:center;padding:80px 0;color:#6b6f8e;background:#1a1d2e;border-radius:16px">
+                <i class="fa fa-box-open" style="font-size:3rem;display:block;margin-bottom:16px"></i>
+                <p>Không tìm thấy sản phẩm nào phù hợp</p>
+                <a href="@Url.Action("Index","Home")" class="btn btn-primary" style="display:inline-flex;margin-top:12px">Xem tất cả sản phẩm</a>
+            </div>
+        }
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="pagination" style="margin-top:28px">
+                @if (Model.HasPrevious)
+                {
+                    <a class="page-btn" href="?page=@(Model.PageNumber-1)&search=@currentSearch&type=@currentType">
+                        <i class="fa fa-chevron-left"></i>
+                    </a>
+                }
+                @for (int i = Math.Max(1,Model.PageNumber-2); i <= Math.Min(Model.TotalPages,Model.PageNumber+2); i++)
+                {
+                    string ap = i == Model.PageNumber ? "active" : "";
+                    <a class="page-btn @ap" href="?page=@i&search=@currentSearch&type=@currentType">@i</a>
+                }
+                @if (Model.HasNext)
+                {
+                    <a class="page-btn" href="?page=@(Model.PageNumber+1)&search=@currentSearch&type=@currentType">
+                        <i class="fa fa-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section scripts {
+<script>
+// Price filter
+function filterByPrice(el, min, max) {
+    // Update active state
+    document.querySelectorAll('.price-filter-item').forEach(function(a){ a.classList.remove('active'); });
+    el.classList.add('active');
+    // Filter cards
+    var cards = document.querySelectorAll('.product-card-new');
+    var visible = 0;
+    cards.forEach(function(card){
+        var price = parseFloat(card.getAttribute('data-price') || 0);
+        if(price >= min && price <= max){
+            card.style.display = '';
+            visible++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+    // Update count display
+    var countEl = document.querySelector('.section-header-row span');
+    if(countEl) countEl.textContent = 'Hiển thị ' + visible + ' sản phẩm';
+    // Show/hide empty state
+    var emptyEl = document.getElementById('empty-state');
+    if(emptyEl) emptyEl.style.display = visible === 0 ? 'block' : 'none';
+}
+
+// Countdown timer
+(function(){
+    var end = new Date();
+    end.setHours(end.getHours() + 5, end.getMinutes() + 30, end.getSeconds(), 0);
+    function tick(){
+        var now = new Date(), diff = Math.max(0, end - now);
+        var h = Math.floor(diff/3600000),
+            m = Math.floor((diff%3600000)/60000),
+            s = Math.floor((diff%60000)/1000);
+        var hEl=document.getElementById('cd-h'),mEl=document.getElementById('cd-m'),sEl=document.getElementById('cd-s');
+        if(hEl) hEl.textContent = String(h).padStart(2,'0');
+        if(mEl) mEl.textContent = String(m).padStart(2,'0');
+        if(sEl) sEl.textContent = String(s).padStart(2,'0');
+    }
+    tick(); setInterval(tick, 1000);
+})();
+
+// Quick add to cart từ trang chủ
+function quickAddCart(productId, btn) {
+    $.post('@Url.Action("Add","Cart")', { productId: productId, quantity: 1 }, function(res) {
+        if (res.success) {
+            var badge = document.getElementById('cartBadge');
+            if (badge) { badge.textContent = res.totalItems; badge.style.display = 'flex'; }
+            btn.style.background = '#2ec27e';
+            btn.style.borderColor = '#2ec27e';
+            btn.style.color = '#fff';
+            setTimeout(function(){ btn.style.background=''; btn.style.borderColor=''; }, 1500);
+        }
+    });
+}
+</script>
+}

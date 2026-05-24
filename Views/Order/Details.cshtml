@@ -1,0 +1,143 @@
+﻿@model PhoneShop.Models.Order
+@{
+    ViewBag.Title = "Chi tiết đơn hàng #" + Model.OrderID;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var statusColor = new System.Collections.Generic.Dictionary<string,string>
+    {
+        {"Chờ xử lý","#f39c12"}, {"Đang giao","#4f9eff"},
+        {"Hoàn thành","#2ec27e"}, {"Đã hủy","#e74c3c"}
+    };
+    string col = statusColor.ContainsKey(Model.Status) ? statusColor[Model.Status] : "#8b8fa8";
+    var allStatuses = new[] { "Chờ xử lý", "Đang giao", "Hoàn thành", "Đã hủy" };
+}
+
+<div class="admin-wrapper">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-title">Quản trị</div>
+        <a href="@Url.Action("Index","Product")" class="sidebar-link">
+            <i class="fa fa-mobile-screen-button"></i> Sản phẩm
+        </a>
+        <a href="@Url.Action("Index","Order")" class="sidebar-link active">
+            <i class="fa fa-receipt"></i> Đơn hàng
+        </a>
+        <a href="@Url.Action("Index","Home")" class="sidebar-link">
+            <i class="fa fa-store"></i> Xem giao diện
+        </a>
+        <a href="@Url.Action("Logout","Account")" class="sidebar-link" style="color:#e74c3c">
+            <i class="fa fa-right-from-bracket"></i> Đăng xuất
+        </a>
+    </aside>
+
+    <div class="admin-main">
+        <div class="page-title-bar">
+            <div>
+                <div class="page-title">Đơn hàng <span style="color:#ff6b35">#@Model.OrderID</span></div>
+                <div class="breadcrumb">
+                    <a href="@Url.Action("Index","Order")">Đơn hàng</a> / Chi tiết
+                </div>
+            </div>
+            <a href="@Url.Action("Index","Order")" class="btn btn-secondary">
+                <i class="fa fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start">
+            <!-- Products -->
+            <div>
+                <div style="background:#1a1d2e;border-radius:14px;padding:24px;margin-bottom:20px">
+                    <h3 style="font-weight:800;margin-bottom:16px;font-size:1rem">
+                        <i class="fa fa-box" style="color:#ff6b35"></i> Sản phẩm trong đơn
+                    </h3>
+                    @if (Model.Details != null && Model.Details.Count > 0)
+                    {
+                        @foreach (var d in Model.Details)
+                        {
+                            <div style="display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #2a2d3e">
+                                <div style="width:60px;height:60px;background:#12141f;border-radius:10px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+                                    @if (!string.IsNullOrEmpty(d.PathImage))
+                                    {
+                                        <img src="@d.PathImage" style="width:100%;height:100%;object-fit:contain" onerror="this.style.display='none'" />
+                                    }
+                                    else
+                                    {
+                                        <i class="fa fa-mobile-screen-button" style="color:#6b6f8e"></i>
+                                    }
+                                </div>
+                                <div style="flex:1">
+                                    <div style="font-weight:600;font-size:.9rem">@d.ProductName</div>
+                                    <div style="color:#8b8fa8;font-size:.82rem">@d.Price.ToString("N0")₫ × @d.Quantity</div>
+                                </div>
+                                <div style="font-weight:800;color:#ff6b35">@d.SubTotal.ToString("N0")₫</div>
+                            </div>
+                        }
+                        <div style="display:flex;justify-content:space-between;padding-top:14px;font-weight:800;font-size:1.05rem">
+                            <span>Tổng cộng</span>
+                            <span style="color:#ff6b35">@Model.TotalPrice.ToString("N0")₫</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <p style="color:#8b8fa8">Không có sản phẩm</p>
+                    }
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Note))
+                {
+                    <div style="background:#1a1d2e;border-radius:14px;padding:20px">
+                        <h3 style="font-weight:800;margin-bottom:10px;font-size:.95rem">
+                            <i class="fa fa-note-sticky" style="color:#ff6b35"></i> Ghi chú
+                        </h3>
+                        <p style="color:#8b8fa8;font-size:.9rem">@Model.Note</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Info + Status -->
+            <div>
+                <div style="background:#1a1d2e;border-radius:14px;padding:20px;margin-bottom:16px">
+                    <h3 style="font-weight:800;margin-bottom:14px;font-size:.95rem">
+                        <i class="fa fa-user" style="color:#ff6b35"></i> Khách hàng
+                    </h3>
+                    <div style="font-size:.88rem;line-height:1.8">
+                        <div><span style="color:#8b8fa8">Họ tên:</span> <strong>@(Model.FullName ?? "—")</strong></div>
+                        <div><span style="color:#8b8fa8">Tài khoản:</span> @(Model.Username ?? "—")</div>
+                        <div><span style="color:#8b8fa8">SĐT:</span> @(Model.Phone ?? "—")</div>
+                        <div><span style="color:#8b8fa8">Email:</span> @(Model.Email ?? "—")</div>
+                        <div><span style="color:#8b8fa8">Ngày đặt:</span> @Model.CreateDate.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                </div>
+
+                <div style="background:#1a1d2e;border-radius:14px;padding:20px">
+                    <h3 style="font-weight:800;margin-bottom:14px;font-size:.95rem">
+                        <i class="fa fa-tag" style="color:#ff6b35"></i> Trạng thái
+                    </h3>
+                    <div style="display:inline-block;padding:6px 14px;border-radius:20px;background:@col22;color:@col;border:1px solid @col;font-weight:700;font-size:.85rem;margin-bottom:14px">
+                        @Model.Status
+                    </div>
+                    <select id="statusSelect" style="width:100%;background:#12141f;border:1px solid #2a2d3e;color:#fff;border-radius:10px;padding:10px;font-size:.9rem;margin-bottom:12px">
+                        @foreach (var s in allStatuses)
+                        {
+                            <option value="@s" @(Model.Status==s?"selected":"")>@s</option>
+                        }
+                    </select>
+                    <button onclick="saveStatus(@Model.OrderID)" class="btn btn-primary" style="width:100%;padding:10px">
+                        <i class="fa fa-check"></i> Cập nhật trạng thái
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+<script>
+function saveStatus(id) {
+    var status = document.getElementById('statusSelect').value;
+    $.post('@Url.Action("UpdateStatus","Order")', { id: id, status: status }, function(res) {
+        if (res.success) {
+            location.reload();
+        }
+    });
+}
+</script>
+}

@@ -1,0 +1,66 @@
+﻿@model PhoneShop.Models.Product
+@{
+    ViewBag.Title = "Thêm sản phẩm mới";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="admin-wrapper">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-title">Quản trị</div>
+        <a href="@Url.Action("Index","Product")" class="sidebar-link active"><i class="fa fa-mobile-screen-button"></i> Sản phẩm</a>
+        <a href="@Url.Action("Index","Order")" class="sidebar-link"><i class="fa fa-receipt"></i> Đơn hàng</a>
+        <a href="@Url.Action("Index","Home")" class="sidebar-link"><i class="fa fa-store"></i> Xem giao diện</a>
+        <a href="@Url.Action("Logout","Account")" class="sidebar-link" style="color:#e74c3c"><i class="fa fa-right-from-bracket"></i> Đăng xuất</a>
+    </aside>
+    <div class="admin-main">
+        <div class="page-title-bar">
+            <div>
+                <div class="page-title">Thêm sản phẩm mới</div>
+                <div class="breadcrumb"><a href="@Url.Action("Index","Product")">Sản phẩm</a> / Thêm mới</div>
+            </div>
+        </div>
+        @using (Html.BeginForm("Create","Product",FormMethod.Post,new{enctype="multipart/form-data",@class="form-card"}))
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Tên sản phẩm *</label>
+                    @Html.TextBoxFor(m=>m.ProductName,new{@class="form-control",placeholder="Nhập tên sản phẩm"})
+                    @Html.ValidationMessageFor(m=>m.ProductName,"",new{@class="field-error"})
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Loại sản phẩm</label>
+                    @Html.DropDownList("ProductType",(SelectList)ViewBag.ProductTypes,"-- Chọn loại --",new{@class="form-control"})
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Giá bán *</label>
+                    @Html.TextBoxFor(m=>m.Price,new{@class="form-control",placeholder="0",type="number",min="0"})
+                    @Html.ValidationMessageFor(m=>m.Price,"",new{@class="field-error"})
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Số lượng *</label>
+                    @Html.TextBoxFor(m=>m.Quantity,new{@class="form-control",type="number",min="0"})
+                    @Html.ValidationMessageFor(m=>m.Quantity,"",new{@class="field-error"})
+                </div>
+            </div>
+            <div class="form-group" style="max-width:280px">
+                <label class="form-label">Đơn vị</label>
+                @Html.TextBoxFor(m=>m.Unit,new{@class="form-control",placeholder="Chiếc, Cái..."})
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mô tả</label>
+                @Html.TextAreaFor(m=>m.Description,new{@class="form-control",placeholder="Mô tả sản phẩm..."})
+            </div>
+            <div class="form-group">
+                <label class="form-label">Ảnh sản phẩm</label>
+                <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*" style="padding:8px">
+                <div class="img-preview-wrap"><img id="img-preview" style="display:none" /></div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:8px">
+                <button type="submit" class="btn btn-primary"><i class="fa fa-floppy-disk"></i> Lưu sản phẩm</button>
+                <a href="@Url.Action("Index","Product")" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại</a>
+            </div>
+        }
+    </div>
+</div>

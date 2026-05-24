@@ -1,0 +1,224 @@
+﻿@model PhoneShop.Models.PagedResult<PhoneShop.Models.Product>
+@{
+    ViewBag.Title = "Quản lý sản phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string exportUrl = Url.Action("ExportExcel","Product", new { search = Model.SearchTerm, type = Model.FilterType });
+    string currentSearch = Model.SearchTerm != null ? Model.SearchTerm : "";
+}
+
+<div class="admin-wrapper">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-title">Quản trị</div>
+        <a href="@Url.Action("Index","Product")" class="sidebar-link active">
+            <i class="fa fa-mobile-screen-button"></i> Sản phẩm
+        </a>
+        <a href="@Url.Action("Index","Order")" class="sidebar-link">
+            <i class="fa fa-receipt"></i> Đơn hàng
+        </a>
+        <a href="@Url.Action("Index","Home")" class="sidebar-link">
+            <i class="fa fa-store"></i> Xem giao diện
+        </a>
+        <a href="@Url.Action("Logout","Account")" class="sidebar-link" style="color:#e74c3c">
+            <i class="fa fa-right-from-bracket"></i> Đăng xuất
+        </a>
+    </aside>
+
+    <div class="admin-main">
+        <div class="page-title-bar">
+            <div>
+                <div class="page-title">Danh sách sản phẩm</div>
+                <div class="breadcrumb">
+                    <a href="@Url.Action("Index","Home")">Trang chủ</a> / Sản phẩm
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <label class="btn btn-secondary" style="cursor:pointer" title="Nhập từ file [Alt+I]">
+                    <i class="fa fa-file-import"></i> Import
+                    <input type="file" id="import-file-input" accept=".xlsx,.xls" style="display:none">
+                </label>
+                <div style="position:relative">
+                    <button class="btn btn-secondary btn-actions-dropdown">
+                        <i class="fa fa-file-export"></i> Xuất <i class="fa fa-chevron-down" style="font-size:.7rem"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-item" onclick="window.location='@exportUrl'">
+                            <i class="fa fa-file-excel" style="color:#2ec27e"></i> Xuất Excel
+                        </div>
+                        <div class="dropdown-item" onclick="window.location='@Url.Action("ExportJson","Product")'">
+                            <i class="fa fa-file-code" style="color:#4f9eff"></i> Xuất JSON
+                        </div>
+                    </div>
+                </div>
+                <div style="position:relative">
+                    <button class="btn btn-secondary btn-actions-dropdown">
+                        <i class="fa fa-list-check"></i> Hành động <i class="fa fa-chevron-down" style="font-size:.7rem"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-item" onclick="multiCopy()" title="[Alt+Shift+C]">
+                            <i class="fa fa-copy" style="color:#4f9eff"></i> Sao chép đã chọn
+                        </div>
+                        <div class="dropdown-item danger" onclick="multiDelete()" title="[Alt+Shift+D]">
+                            <i class="fa fa-trash"></i> Xóa đã chọn
+                        </div>
+                    </div>
+                </div>
+                <a href="@Url.Action("Create","Product")" id="btn-add-new" class="btn btn-primary" title="Thêm mới [Alt+N]">
+                    <i class="fa fa-plus"></i> Thêm mới
+                </a>
+                <div style="position:relative" id="col-config-wrapper">
+                    <button class="btn btn-secondary btn-icon" id="btn-col-config" title="Cấu hình hiển thị cột">
+                        <i class="fa fa-sliders"></i>
+                    </button>
+                    <div class="col-config-panel" id="col-config-panel">
+                        <div style="font-size:.7rem;font-weight:700;color:#6b6f8e;padding:4px 6px 8px;text-transform:uppercase">Hiển thị cột</div>
+                        <label class="col-config-item"><input type="checkbox" class="col-toggle" data-col="img" checked> Ảnh</label>
+                        <label class="col-config-item"><input type="checkbox" class="col-toggle" data-col="type" checked> Loại SP</label>
+                        <label class="col-config-item"><input type="checkbox" class="col-toggle" data-col="qty" checked> Số lượng</label>
+                        <label class="col-config-item"><input type="checkbox" class="col-toggle" data-col="unit" checked> Đơn vị</label>
+                        <label class="col-config-item"><input type="checkbox" class="col-toggle" data-col="desc" checked> Mô tả</label>
+                        <label class="col-config-item"><input type="checkbox" class="col-toggle" data-col="date" checked> Ngày tạo</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions-bar">
+            <div class="search-box">
+                <i class="fa fa-search"></i>
+                <input type="text" id="search-input" placeholder="Tìm theo tên, mô tả..." value="@currentSearch" />
+            </div>
+            @using (Html.BeginForm("Index","Product",FormMethod.Get,new { style = "display:contents" }))
+            {
+                <input type="hidden" name="search" id="filter-search" value="@currentSearch" />
+                @Html.DropDownList("type",(SelectList)ViewBag.ProductTypes,"-- Tất cả loại --",
+                    new { onchange = "this.form.submit()", @class = "form-control", style = "max-width:200px" })
+            }
+            <span id="selected-count" style="font-size:.83rem;color:#ff6b35;font-weight:600;margin-left:4px"></span>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width:44px"><input type="checkbox" id="chk-all"></th>
+                        <th style="width:44px">STT</th>
+                        <th style="width:60px" data-col-id="img">Ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th data-col-id="type">Loại SP</th>
+                        <th class="center" data-col-id="qty">Số lượng</th>
+                        <th class="center" data-col-id="unit">Đơn vị</th>
+                        <th class="center">Giá bán</th>
+                        <th data-col-id="desc">Mô tả</th>
+                        <th data-col-id="date">Ngày tạo</th>
+                        <th class="center" style="width:150px">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int stt = (Model.PageNumber - 1) * Model.PageSize + 1; }
+                    @foreach (var p in Model.Items)
+                    {
+                        string tn = p.TypeName != null ? p.TypeName : "";
+                        string desc = p.Description != null ? p.Description : "";
+                        string unit = p.Unit != null ? p.Unit : "";
+                        <tr>
+                            <td><input type="checkbox" class="chk-row" value="@p.ProductID"></td>
+                            <td style="color:#6b6f8e">@stt</td>
+                            <td data-col-id="img">
+                                <div class="product-img-cell">
+                                    @if (!string.IsNullOrEmpty(p.PathImage))
+                                    {
+                                        <img src="@p.PathImage" alt="@p.ProductName" onerror="this.style.display='none'" />
+                                    }
+                                    else
+                                    {
+                                        <div class="no-img-icon"><i class="fa fa-image"></i></div>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <a href="@Url.Action("Details","Product",new{id=p.ProductID})" style="color:#e8eaf6;font-weight:600">@p.ProductName</a>
+                            </td>
+                            <td data-col-id="type"><span class="type-badge">@(tn != "" ? tn : "--")</span></td>
+                            <td class="center" data-col-id="qty"><span class="qty-badge">@p.Quantity</span></td>
+                            <td class="center" data-col-id="unit">@(unit != "" ? unit : "--")</td>
+                            <td class="center"><span class="price-tag">@p.Price.ToString("N0") đ</span></td>
+                            <td data-col-id="desc" style="max-width:200px">
+                                <span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6b6f8e;font-size:.82rem">
+                                    @(desc != "" ? desc : "--")
+                                </span>
+                            </td>
+                            <td data-col-id="date" style="font-size:.8rem;color:#6b6f8e">@p.CreateDate.ToString("dd/MM/yyyy")</td>
+                            <td class="center">
+                                <div style="display:flex;gap:4px;justify-content:center">
+                                    <a href="@Url.Action("Details","Product",new{id=p.ProductID})" class="btn btn-sm btn-blue btn-icon" title="Xem"><i class="fa fa-eye"></i></a>
+                                    <a href="@Url.Action("Edit","Product",new{id=p.ProductID})" class="btn btn-sm btn-secondary btn-icon" title="Sửa"><i class="fa fa-pen"></i></a>
+                                    <button class="btn btn-sm btn-secondary btn-icon" title="Sao chép" onclick="copyRecord(@p.ProductID)"><i class="fa fa-copy"></i></button>
+                                    <button class="btn btn-sm btn-danger btn-icon" title="Xóa" onclick="confirmDelete(@p.ProductID,'@p.ProductName.Replace("'","\\'")')"><i class="fa fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        stt++;
+                    }
+                    @if (Model.Items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="11" style="text-align:center;padding:48px;color:#6b6f8e">
+                                <i class="fa fa-box-open" style="font-size:2.5rem;display:block;margin-bottom:12px"></i>
+                                Không tìm thấy sản phẩm nào
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="table-footer">
+                <span>Hiển thị @((Model.PageNumber-1)*Model.PageSize+1)&#8211;@Math.Min(Model.PageNumber*Model.PageSize,Model.TotalRecords) / @Model.TotalRecords bản ghi</span>
+                <div class="table-footer-right">
+                    <span>Số hàng:</span>
+                    <select class="page-size-select" id="page-size-select">
+                        @foreach (int sz in new[]{10,15,20,50})
+                        {
+                            <option value="@sz" @(Model.PageSize==sz?"selected":"")>@sz</option>
+                        }
+                    </select>
+                    <div class="pagination" style="margin:0">
+                        @if (Model.HasPrevious)
+                        {
+                            <a class="page-btn" href="?page=@(Model.PageNumber-1)&pageSize=@Model.PageSize&search=@currentSearch&type=@Model.FilterType"><i class="fa fa-chevron-left"></i></a>
+                        }
+                        @for (int i = Math.Max(1,Model.PageNumber-2); i <= Math.Min(Model.TotalPages,Model.PageNumber+2); i++)
+                        {
+                            string ap = i == Model.PageNumber ? "active" : "";
+                            <a class="page-btn @ap" href="?page=@i&pageSize=@Model.PageSize&search=@currentSearch&type=@Model.FilterType">@i</a>
+                        }
+                        @if (Model.HasNext)
+                        {
+                            <a class="page-btn" href="?page=@(Model.PageNumber+1)&pageSize=@Model.PageSize&search=@currentSearch&type=@Model.FilterType"><i class="fa fa-chevron-right"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modal-delete">
+    <div class="modal-box">
+        <h3><i class="fa fa-triangle-exclamation" style="color:#f39c12"></i> Xác nhận xóa</h3>
+        <p>Bạn có chắc muốn xóa <strong id="del-name"></strong>? Thao tác này không thể hoàn tác!</p>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('modal-delete')">Hủy</button>
+            <button class="btn btn-danger" id="btn-confirm-delete"><i class="fa fa-trash"></i> Xóa</button>
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="export-excel-url" value="@exportUrl" />
+
+@section scripts {
+<script>
+document.getElementById('search-input').addEventListener('input',function(){
+    document.getElementById('filter-search').value=this.value;
+});
+</script>
+}

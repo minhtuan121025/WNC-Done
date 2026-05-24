@@ -1,0 +1,89 @@
+﻿@model List<PhoneShop.Models.CartItem>
+@{
+    ViewBag.Title = "Đặt hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    decimal total = Model.Sum(c => c.SubTotal);
+}
+
+<div style="max-width:900px;margin:0 auto;padding:24px">
+    <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:24px">
+        <i class="fa fa-credit-card" style="color:#ff6b35"></i> Xác nhận đặt hàng
+    </h1>
+
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start">
+        <!-- Order Form -->
+        <div>
+            <div style="background:#1a1d2e;border-radius:14px;padding:24px;margin-bottom:20px">
+                <h3 style="font-weight:800;margin-bottom:16px"><i class="fa fa-user" style="color:#ff6b35"></i> Thông tin người đặt</h3>
+                <div style="color:#8b8fa8">
+                    <div style="margin-bottom:8px"><i class="fa fa-user-circle"></i> <strong style="color:#fff">@Session["FullName"]</strong></div>
+                    <div><i class="fa fa-tag"></i> Tài khoản: @Session["Username"]</div>
+                </div>
+            </div>
+
+            <div style="background:#1a1d2e;border-radius:14px;padding:24px;margin-bottom:20px">
+                <h3 style="font-weight:800;margin-bottom:16px"><i class="fa fa-box" style="color:#ff6b35"></i> Sản phẩm đặt mua</h3>
+                @foreach (var item in Model)
+                {
+                    <div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #2a2d3e">
+                        <div style="width:50px;height:50px;background:#12141f;border-radius:8px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+                            @if (!string.IsNullOrEmpty(item.PathImage))
+                            {
+                                <img src="@item.PathImage" alt="@item.ProductName" style="width:100%;height:100%;object-fit:contain" onerror="this.style.display='none'" />
+                            }
+                            else
+                            {
+                                <i class="fa fa-mobile-screen-button" style="color:#6b6f8e"></i>
+                            }
+                        </div>
+                        <div style="flex:1">
+                            <div style="font-weight:600;font-size:.9rem">@item.ProductName</div>
+                            <div style="color:#8b8fa8;font-size:.85rem">x@item.Quantity</div>
+                        </div>
+                        <div style="font-weight:800;color:#ff6b35">@item.SubTotal.ToString("N0")₫</div>
+                    </div>
+                }
+            </div>
+
+            @using (Html.BeginForm("PlaceOrder", "Cart", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div style="background:#1a1d2e;border-radius:14px;padding:24px">
+                    <h3 style="font-weight:800;margin-bottom:16px"><i class="fa fa-note-sticky" style="color:#ff6b35"></i> Ghi chú đơn hàng</h3>
+                    <textarea name="note" placeholder="Ghi chú cho shop (tùy chọn)..."
+                              style="width:100%;background:#12141f;border:1px solid #2a2d3e;border-radius:10px;color:#fff;padding:12px;font-family:inherit;font-size:.9rem;resize:vertical;min-height:80px;box-sizing:border-box"></textarea>
+                    <div style="margin-top:16px;display:flex;gap:12px">
+                        <button type="submit" class="btn btn-primary" style="padding:14px 32px;font-size:1rem">
+                            <i class="fa fa-check-circle"></i> Xác nhận đặt hàng
+                        </button>
+                        <a href="@Url.Action("Index","Cart")" class="btn btn-secondary">
+                            <i class="fa fa-arrow-left"></i> Quay lại giỏ
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Summary -->
+        <div style="background:#1a1d2e;border-radius:14px;padding:24px;position:sticky;top:100px">
+            <h3 style="font-size:1rem;font-weight:800;margin-bottom:16px">Tóm tắt</h3>
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:#8b8fa8;font-size:.9rem">
+                <span>@Model.Sum(c => c.Quantity) sản phẩm</span>
+                <span style="color:#fff">@total.ToString("N0")₫</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:#8b8fa8;font-size:.9rem">
+                <span>Phí vận chuyển</span>
+                <span style="color:#2ec27e">Miễn phí</span>
+            </div>
+            <hr style="border-color:#2a2d3e;margin:12px 0" />
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.1rem">
+                <span>Tổng cộng</span>
+                <span style="color:#ff6b35">@total.ToString("N0")₫</span>
+            </div>
+            <div style="margin-top:20px;padding:12px;background:#12141f;border-radius:10px;font-size:.85rem;color:#8b8fa8">
+                <i class="fa fa-shield-halved" style="color:#2ec27e"></i> Mua hàng chính hãng, bảo hành đầy đủ<br/>
+                <i class="fa fa-truck" style="color:#4f9eff;margin-top:6px;display:inline-block"></i> Giao hàng toàn quốc
+            </div>
+        </div>
+    </div>
+</div>

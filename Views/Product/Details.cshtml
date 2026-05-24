@@ -1,0 +1,71 @@
+﻿@model PhoneShop.Models.Product
+@{
+    ViewBag.Title = "Chi tiet san pham";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string typeName = Model.TypeName != null ? Model.TypeName : "--";
+    string unit = Model.Unit != null ? Model.Unit : "chiec";
+    string desc = !string.IsNullOrEmpty(Model.Description) ? Model.Description : "Chua co mo ta";
+}
+<div class="admin-wrapper">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-title">Quan tri</div>
+        <a href="@Url.Action("Index","Product")" class="sidebar-link"><i class="fa fa-mobile-screen-button"></i> San pham</a>
+    </aside>
+    <div class="admin-main">
+        <div class="page-title-bar">
+            <div>
+                <div class="page-title">Chi tiet san pham</div>
+                <div class="breadcrumb"><a href="@Url.Action("Index","Product")">San pham</a> / Chi tiet</div>
+            </div>
+            <div style="display:flex;gap:10px">
+                <a href="@Url.Action("Edit","Product",new{id=Model.ProductID})" class="btn btn-primary"><i class="fa fa-pen"></i> Chinh sua</a>
+                <a href="@Url.Action("Index","Product")" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lai</a>
+            </div>
+        </div>
+        <div class="detail-card">
+            <div>
+                @if (!string.IsNullOrEmpty(Model.PathImage))
+                {
+                    <img src="@Model.PathImage" alt="@Model.ProductName" style="width:100%;border-radius:12px;border:1px solid #2e3150" onerror="this.style.display='none'" />
+                }
+                else
+                {
+                    <div style="height:220px;background:#13141d;border-radius:12px;border:1px solid #2e3150;display:flex;align-items:center;justify-content:center">
+                        <i class="fa fa-image" style="font-size:3rem;color:#6b6f8e"></i>
+                    </div>
+                }
+            </div>
+            <div>
+                <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:20px">@Model.ProductName</h2>
+                <div class="detail-field">
+                    <label>Ma san pham</label>
+                    <span style="color:#ff6b35;font-weight:700">#@Model.ProductID</span>
+                </div>
+                <div class="detail-field">
+                    <label>Loai san pham</label>
+                    <span>@typeName</span>
+                </div>
+                <div class="detail-field">
+                    <label>Gia ban</label>
+                    <span style="font-size:1.3rem;font-weight:700;color:#ff6b35">@Model.Price.ToString("N0") d</span>
+                </div>
+                <div class="detail-field">
+                    <label>So luong</label>
+                    <span>@Model.Quantity @unit</span>
+                </div>
+                <div class="detail-field">
+                    <label>Mo ta</label>
+                    <span>@desc</span>
+                </div>
+                <div class="detail-field">
+                    <label>Ngay tao</label>
+                    <span>@Model.CreateDate.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="detail-field">
+                    <label>Cap nhat lan cuoi</label>
+                    <span>@Model.UpdateDate.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

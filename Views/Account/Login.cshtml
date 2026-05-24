@@ -1,0 +1,42 @@
+﻿@model PhoneShop.Models.LoginViewModel
+@{
+    ViewBag.Title = "Đăng nhập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="auth-page">
+    <div class="auth-card">
+        <h2><i class="fa fa-store" style="color:#ff6b35"></i> HT Shop</h2>
+        <p>Đăng nhập để tiếp tục mua sắm</p>
+        @Html.ValidationSummary(true,"",new{@class="field-error",style="background:rgba(231,76,60,.1);padding:12px;border-radius:8px;margin-bottom:16px"})
+        @if (TempData["Success"] != null)
+        {
+            <div style="background:rgba(46,194,126,.15);color:#2ec27e;padding:12px;border-radius:8px;margin-bottom:16px">
+                <i class="fa fa-circle-check"></i> @TempData["Success"]
+            </div>
+        }
+        @using (Html.BeginForm("Login","Account",FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label class="form-label">Tên đăng nhập</label>
+                @Html.TextBoxFor(m=>m.Username,new{@class="form-control",placeholder="Nhập tên đăng nhập"})
+                @Html.ValidationMessageFor(m=>m.Username,"",new{@class="field-error"})
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mật khẩu</label>
+                @Html.PasswordFor(m=>m.Password,new{@class="form-control",placeholder="Nhập mật khẩu"})
+                @Html.ValidationMessageFor(m=>m.Password,"",new{@class="field-error"})
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px">
+                <i class="fa fa-right-to-bracket"></i> Đăng nhập
+            </button>
+        }
+        <div class="auth-divider">--- hoặc ---</div>
+        <p style="text-align:center;font-size:.88rem;color:#9fa3c7">
+            Chưa có tài khoản? <a href="@Url.Action("Register","Account")" class="auth-link">Đăng ký ngay</a>
+        </p>
+        <p style="text-align:center;font-size:.76rem;color:#6b6f8e;margin-top:12px">
+            <i class="fa fa-circle-info"></i> Admin: <strong>admin</strong> / <strong>admin123</strong>
+        </p>
+    </div>
+</div>

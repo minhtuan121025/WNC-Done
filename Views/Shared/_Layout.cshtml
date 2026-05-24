@@ -1,0 +1,345 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - HT Shop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/wwwroot/css/site.css" />
+    @RenderSection("styles", required: false)
+    <style>
+        /* ===== PROMO TICKER ===== */
+        .promo-ticker {
+            background: linear-gradient(90deg, #ff6b35, #ff8c00, #e74c3c, #ff6b35);
+            background-size: 300% 100%;
+            animation: tickerBg 4s linear infinite;
+            color: #fff;
+            font-size: .78rem;
+            font-weight: 700;
+            padding: 7px 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        @@keyframes tickerBg { 0%{background-position:0 0} 100%{background-position:300% 0} }
+        .ticker-inner {
+            display: inline-block;
+            animation: tickerScroll 28s linear infinite;
+        }
+        @@keyframes tickerScroll {
+            0% { transform: translateX(100vw); }
+            100% { transform: translateX(-100%); }
+        }
+        .ticker-sep { margin: 0 32px; opacity: .6; }
+
+        /* ===== NAVBAR ENHANCED ===== */
+        .nav-badge-hot {
+            display: inline-block;
+            background: #e74c3c;
+            color: #fff;
+            font-size: .55rem;
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 4px;
+            vertical-align: super;
+            margin-left: 2px;
+            animation: pulse 1.5s infinite;
+        }
+        @@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+        /* ===== FLOATING PROMO BADGE ===== */
+        .sale-float {
+            position: fixed;
+            left: 20px;
+            bottom: 100px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: #fff;
+            border-radius: 50%;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: .65rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(231,76,60,.5);
+            z-index: 998;
+            text-decoration: none;
+            animation: bounce 2s infinite;
+            line-height: 1.2;
+            text-align: center;
+        }
+        @@keyframes bounce {
+            0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)}
+        }
+        .sale-float .sale-pct { font-size: 1.1rem; font-weight: 900; }
+
+        /* ===== FOOTER ENHANCED ===== */
+        .footer-full {
+            background: #0d0f1a;
+            border-top: 1px solid #1a1d2e;
+            padding: 40px 0 0;
+            margin-top: 0;
+        }
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 32px;
+        }
+        .footer-brand { }
+        .footer-brand .brand-logo {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .footer-brand .brand-logo i { color: #ff6b35; }
+        .footer-brand p {
+            color: #6b6f8e;
+            font-size: .85rem;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+        .footer-social { display: flex; gap: 10px; }
+        .footer-social a {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            background: #1a1d2e;
+            display: flex; align-items: center; justify-content: center;
+            color: #8b8fa8;
+            text-decoration: none;
+            font-size: .9rem;
+            transition: all .2s;
+        }
+        .footer-social a:hover { background: #ff6b35; color: #fff; }
+        .footer-col h4 {
+            font-size: .85rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+        .footer-col ul { list-style: none; padding: 0; margin: 0; }
+        .footer-col ul li { margin-bottom: 8px; }
+        .footer-col ul li a {
+            color: #6b6f8e;
+            text-decoration: none;
+            font-size: .84rem;
+            transition: color .2s;
+        }
+        .footer-col ul li a:hover { color: #ff6b35; }
+        .footer-bottom {
+            border-top: 1px solid #1a1d2e;
+            margin-top: 32px;
+            padding: 16px 24px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .footer-bottom p { color: #4a4d62; font-size: .8rem; margin: 0; }
+        .footer-trust { display: flex; gap: 12px; align-items: center; }
+        .trust-badge {
+            display: flex; align-items: center; gap: 5px;
+            font-size: .75rem; color: #6b6f8e;
+        }
+        .trust-badge i { color: #2ec27e; }
+        @@media(max-width:768px){
+            .footer-grid{grid-template-columns:1fr 1fr; gap:24px;}
+            .footer-bottom{flex-direction:column;text-align:center;}
+        }
+        @@media(max-width:480px){
+            .footer-grid{grid-template-columns:1fr;}
+            .sale-float{display:none;}
+        }
+    </style>
+</head>
+<body>
+
+<!-- Promo Ticker Banner -->
+<div class="promo-ticker">
+    <span class="ticker-inner">
+        🎉 SALE THÁNG 5 — Giảm đến 30% toàn bộ điện thoại
+        <span class="ticker-sep">|</span>
+        📦 Miễn phí vận chuyển đơn từ 5 triệu
+        <span class="ticker-sep">|</span>
+        🔥 iPhone 16 Pro Max — Giá sốc chỉ từ 28.990.000₫
+        <span class="ticker-sep">|</span>
+        ✅ Bảo hành chính hãng 12 tháng toàn quốc
+        <span class="ticker-sep">|</span>
+        💳 Trả góp 0% — 12 tháng không lãi suất
+        <span class="ticker-sep">|</span>
+        🎁 Tặng ốp lưng + cáp sạc khi mua Samsung Galaxy S25
+        <span class="ticker-sep">|</span>
+        📱 AI Search — Tư vấn điện thoại thông minh
+    </span>
+</div>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a class="nav-brand" href="@Url.Action("Index","Home")">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span>HT <strong>Shop</strong></span>
+        </a>
+        <div class="nav-links">
+            <a href="@Url.Action("Index","Home")"><i class="fa fa-home"></i> Trang chủ</a>
+            <a href="@Url.Action("SmartSearch","AI")" style="color:#ff6b35">
+                <i class="fa fa-magnifying-glass-chart"></i> AI Search<span class="nav-badge-hot">HOT</span>
+            </a>
+            <a href="@Url.Action("Chatbot","AI")">
+                <i class="fa fa-robot"></i> Tư vấn AI
+            </a>
+            <a href="@Url.Action("Index","Home")?sale=1" style="color:#e74c3c;font-weight:800">
+                <i class="fa fa-tags"></i> SALE<span class="nav-badge-hot">%</span>
+            </a>
+        </div>
+        <div class="nav-auth">
+            <!-- Cart Icon -->
+            <a href="@Url.Action("Index","Cart")" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:#1a1d2e;color:#fff;text-decoration:none;margin-right:4px" title="Giỏ hàng">
+                <i class="fa fa-cart-shopping" style="font-size:1rem"></i>
+                <span id="cartBadge" style="position:absolute;top:-6px;right:-6px;background:#ff6b35;color:#fff;border-radius:50%;width:18px;height:18px;font-size:.65rem;font-weight:800;display:none;align-items:center;justify-content:center">0</span>
+            </a>
+            @if (Session["Username"] == null)
+            {
+                <a href="@Url.Action("Login","Account")" class="btn-nav btn-login">Đăng nhập</a>
+                <a href="@Url.Action("Register","Account")" class="btn-nav btn-register">Đăng ký</a>
+            }
+            @if (Session["Username"] != null)
+            {
+                <a href="@Url.Action("Index","MyOrder")" style="color:#8b8fa8;text-decoration:none;font-size:.88rem;font-weight:600" title="Đơn hàng của tôi">
+                    <i class="fa fa-receipt"></i> Đơn hàng
+                </a>
+                <span class="nav-user"><i class="fa fa-user-circle"></i> @Session["FullName"]</span>
+                <a href="@Url.Action("Logout","Account")" class="btn-nav btn-logout"><i class="fa fa-right-from-bracket"></i></a>
+            }
+            @if (string.Equals(Session["Role"], "Admin"))
+            {
+                <a href="@Url.Action("Index","Product")" class="btn-nav btn-admin"><i class="fa fa-shield-halved"></i> Quản trị</a>
+            }
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    @if (TempData["Success"] != null)
+    {
+        <div class="toast toast-success" id="globalToast">
+            <i class="fa fa-circle-check"></i> @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="toast toast-error" id="globalToast">
+            <i class="fa fa-circle-xmark"></i> @TempData["Error"]
+        </div>
+    }
+    @RenderBody()
+</main>
+
+<!-- Footer nâng cấp -->
+<footer class="footer-full">
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <div class="brand-logo">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                HT <strong>Shop</strong>
+            </div>
+            <p>Website bán điện thoại chính hãng uy tín hàng đầu Việt Nam. Cam kết sản phẩm 100% chính hãng, bảo hành đầy đủ, giao hàng toàn quốc.</p>
+            <div class="footer-social">
+                <a href="#" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" title="Zalo"><i class="fa-brands fa-z"></i></a>
+                <a href="#" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                <a href="#" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Sản phẩm</h4>
+            <ul>
+                <li><a href="@Url.Action("Index","Home")?type=1">iPhone</a></li>
+                <li><a href="@Url.Action("Index","Home")?type=2">Samsung</a></li>
+                <li><a href="@Url.Action("Index","Home")?type=3">Xiaomi</a></li>
+                <li><a href="@Url.Action("Index","Home")?type=4">OPPO</a></li>
+                <li><a href="@Url.Action("Index","Home")">Tất cả điện thoại</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Dịch vụ</h4>
+            <ul>
+                <li><a href="@Url.Action("Chatbot","AI")"><i class="fa fa-robot" style="color:#ff6b35;font-size:.7rem"></i> Tư vấn AI</a></li>
+                <li><a href="@Url.Action("SmartSearch","AI")">AI Search thông minh</a></li>
+                <li><a href="@Url.Action("Index","Cart")">Giỏ hàng</a></li>
+                <li><a href="@Url.Action("Index","MyOrder")">Đơn hàng của tôi</a></li>
+                <li><a href="#">Chính sách bảo hành</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Hỗ trợ</h4>
+            <ul>
+                <li><a href="#"><i class="fa fa-phone" style="color:#2ec27e;font-size:.7rem"></i> 1800-1234 (miễn phí)</a></li>
+                <li><a href="#">Hướng dẫn mua hàng</a></li>
+                <li><a href="#">Chính sách đổi trả</a></li>
+                <li><a href="#">Tra cứu bảo hành</a></li>
+                <li><a href="#">Liên hệ</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p><i class="fa-solid fa-mobile-screen-button" style="color:#ff6b35"></i> <strong style="color:#fff">HT Shop</strong> &copy; 2026 — Website bán điện thoại chính hãng</p>
+        <div class="footer-trust">
+            <span class="trust-badge"><i class="fa fa-shield-halved"></i> Bảo mật SSL</span>
+            <span class="trust-badge"><i class="fa fa-circle-check"></i> Chính hãng 100%</span>
+            <span class="trust-badge"><i class="fa fa-truck"></i> Giao hàng toàn quốc</span>
+        </div>
+    </div>
+</footer>
+
+<!-- Floating SALE badge -->
+<a href="@Url.Action("Index","Home")" class="sale-float" title="Xem khuyến mãi">
+    <span class="sale-pct">30%</span>
+    <span>OFF</span>
+    <i class="fa fa-tags" style="font-size:.8rem;margin-top:2px"></i>
+</a>
+
+<!-- Floating AI Chat bubble -->
+<div id="chatBubble" onclick="window.location='@Url.Action("Chatbot","AI")'"
+     style="position:fixed;bottom:28px;right:28px;width:56px;height:56px;
+            background:linear-gradient(135deg,#ff6b35,#ff8c00);
+            border-radius:50%;display:flex;align-items:center;justify-content:center;
+            cursor:pointer;box-shadow:0 4px 20px rgba(255,107,53,.5);z-index:999">
+    <i class="fa fa-robot" style="color:#fff;font-size:1.4rem"></i>
+    <div style="position:absolute;top:-8px;right:-4px;background:#e74c3c;color:#fff;
+                border-radius:50%;width:20px;height:20px;font-size:.65rem;font-weight:800;
+                display:flex;align-items:center;justify-content:center">AI</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="~/wwwroot/js/site.js"></script>
+@RenderSection("scripts", required: false)
+<script>
+    setTimeout(function(){var t=document.getElementById("globalToast");if(t)t.style.opacity="0";},3500);
+    // Load cart count
+    $.get('@Url.Action("Count","Cart")', function(count){
+        if(count > 0){
+            var b = document.getElementById('cartBadge');
+            b.textContent = count;
+            b.style.display = 'flex';
+        }
+    });
+</script>
+</body>
+</html>

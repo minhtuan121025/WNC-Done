@@ -1,0 +1,154 @@
+﻿@model List<PhoneShop.Models.Order>
+@{
+    ViewBag.Title = "Quản lý đơn hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var stats = ViewBag.Stats as Dictionary<string, int>;
+    string sf  = ViewBag.StatusFilter as string;
+
+    var allStatuses = new[] { "Chờ xử lý", "Đang giao", "Hoàn thành", "Đã hủy" };
+    var statusColor = new System.Collections.Generic.Dictionary<string,string>
+    {
+        {"Chờ xử lý","#f39c12"}, {"Đang giao","#4f9eff"},
+        {"Hoàn thành","#2ec27e"}, {"Đã hủy","#e74c3c"}
+    };
+}
+
+<div class="admin-wrapper">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-title">Quản trị</div>
+        <a href="@Url.Action("Index","Product")" class="sidebar-link">
+            <i class="fa fa-mobile-screen-button"></i> Sản phẩm
+        </a>
+        <a href="@Url.Action("Index","Order")" class="sidebar-link active">
+            <i class="fa fa-receipt"></i> Đơn hàng
+        </a>
+        <a href="@Url.Action("Index","Home")" class="sidebar-link">
+            <i class="fa fa-store"></i> Xem giao diện
+        </a>
+        <a href="@Url.Action("Logout","Account")" class="sidebar-link" style="color:#e74c3c">
+            <i class="fa fa-right-from-bracket"></i> Đăng xuất
+        </a>
+    </aside>
+
+    <div class="admin-main">
+        <div class="page-title-bar">
+            <div>
+                <div class="page-title">Quản lý đơn hàng</div>
+                <div class="breadcrumb">Trang chủ / Đơn hàng</div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px">
+            @{
+                int totalAll = 0;
+                foreach (var s in allStatuses) { int v; if (stats != null && stats.TryGetValue(s, out v)) totalAll += v; }
+            }
+            <a href="@Url.Action("Index","Order")" style="text-decoration:none">
+                <div style="background:#1a1d2e;border-radius:12px;padding:16px;border-left:4px solid #ff6b35;@(string.IsNullOrEmpty(sf) ? "box-shadow:0 0 0 2px #ff6b35" : "")">
+                    <div style="font-size:1.6rem;font-weight:800">@totalAll</div>
+                    <div style="color:#8b8fa8;font-size:.82rem">Tất cả</div>
+                </div>
+            </a>
+            @foreach (var s in allStatuses)
+            {
+                int cnt = 0;
+                if (stats != null) stats.TryGetValue(s, out cnt);
+                string col = statusColor.ContainsKey(s) ? statusColor[s] : "#8b8fa8";
+                <a href="@Url.Action("Index","Order", new { status = s })" style="text-decoration:none">
+                    <div style="background:#1a1d2e;border-radius:12px;padding:16px;border-left:4px solid @col;@(sf==s ? "box-shadow:0 0 0 2px "+col : "")">
+                        <div style="font-size:1.6rem;font-weight:800;color:@col">@cnt</div>
+                        <div style="color:#8b8fa8;font-size:.82rem">@s</div>
+                    </div>
+                </a>
+            }
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>SĐT</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày đặt</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="7" style="text-align:center;color:#8b8fa8;padding:40px">Không có đơn hàng nào</td></tr>
+                    }
+                    @foreach (var o in Model)
+                    {
+                        string col = statusColor.ContainsKey(o.Status) ? statusColor[o.Status] : "#8b8fa8";
+                        <tr id="row-@o.OrderID">
+                            <td><strong style="color:#ff6b35">#@o.OrderID</strong></td>
+                            <td>
+                                <div style="font-weight:600">@(o.FullName ?? "—")</div>
+                                <div style="color:#8b8fa8;font-size:.8rem">@o.Username</div>
+                            </td>
+                            <td style="color:#8b8fa8">@(o.Phone ?? "—")</td>
+                            <td style="font-weight:700;color:#fff">@o.TotalPrice.ToString("N0")₫</td>
+                            <td>
+                                <select onchange="updateStatus(@o.OrderID, this.value)"
+                                        style="background:#12141f;border:1px solid @col;color:@col;border-radius:8px;padding:4px 8px;font-size:.82rem;cursor:pointer;font-weight:600">
+                                    @foreach (var s in allStatuses)
+                                    {
+                                        <option value="@s" @(o.Status==s?"selected":"")>@s</option>
+                                    }
+                                </select>
+                            </td>
+                            <td style="color:#8b8fa8;font-size:.85rem">@o.CreateDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <div style="display:flex;gap:6px">
+                                    <a href="@Url.Action("Details","Order",new{id=o.OrderID})"
+                                       class="btn btn-secondary" style="padding:5px 12px;font-size:.82rem">
+                                        <i class="fa fa-eye"></i> Chi tiết
+                                    </a>
+                                    <button onclick="deleteOrder(@o.OrderID)"
+                                            class="btn" style="background:#e74c3c22;color:#e74c3c;border:1px solid #e74c3c44;padding:5px 10px;font-size:.82rem;border-radius:8px;cursor:pointer">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+<script>
+function updateStatus(id, status) {
+    $.post('@Url.Action("UpdateStatus","Order")', { id: id, status: status }, function(res) {
+        if (res.success) {
+            showToast('Đã cập nhật trạng thái!', 'success');
+            setTimeout(function(){ location.reload(); }, 800);
+        }
+    });
+}
+function deleteOrder(id) {
+    if (!confirm('Xóa đơn hàng #' + id + '?')) return;
+    $.post('@Url.Action("Delete","Order")', { id: id }, function(res) {
+        if (res.success) {
+            $('#row-' + id).fadeOut(300, function(){ $(this).remove(); });
+        }
+    });
+}
+function showToast(msg, type) {
+    var t = document.createElement('div');
+    t.className = 'toast toast-' + type;
+    t.innerHTML = '<i class="fa fa-circle-check"></i> ' + msg;
+    t.style.cssText = 'position:fixed;top:80px;right:24px;z-index:9999;padding:12px 20px;border-radius:10px;font-weight:600;background:' + (type=='success'?'#1a3a2e':'#3a1a1e') + ';color:' + (type=='success'?'#2ec27e':'#e74c3c');
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 2500);
+}
+</script>
+}
